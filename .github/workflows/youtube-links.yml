@@ -1,0 +1,62 @@
+# Camões Conta: liga cada episódio ao seu Short no YouTube, sozinho.
+# Às quartas-feiras (estreia às 9h de Portugal) vai ver ao feed público do canal se já saiu o Short novo
+# e, se saiu, escreve o link em assets/videos.js. O resto do site (desbloquear o episódio na hora certa)
+# não precisa disto: faz-se no próprio index.html pela data de estreia.
+name: Ligar Shorts do YouTube ao site
+
+on:
+  schedule:
+    # quartas, a cada 10 minutos entre as 08:00 e as 12:50 UTC (cobre as 9h de Portugal no inverno e no verão)
+    - cron: "*/10 8-12 * * 3"
+    # todos os dias, uma vez, para apanhar publicações feitas à mão fora de horas
+    - cron: "17 7 * * *"
+  workflow_dispatch: {}
+  push:
+    paths:
+      - ".github/workflows/youtube-links.yml"
+      - ".github/scripts/**"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: youtube-links
+  cancel-in-progress: false
+
+jobs:
+  ligar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Procurar Shorts novos no feed do canal
+        id: upd
+        env:
+          # nas corridas frequentes de quarta-feira uma falha do feed não faz alarido; nas outras, sim
+          MODO_ESTRITO: ${{ github.event.schedule == '*/10 8-12 * * 3' && '0' || '1' }}
+        run: python3 .github/scripts/atualizar_videos.py
+
+      - name: Guardar alterações
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/videos.js .github/estado_youtube.json
+          if git diff --cached --quiet; then
+            echo "Nada para guardar."
+            echo "guardou=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Ligações do YouTube atualizadas automaticamente"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            echo "guardou=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pedir ao GitHub Pages que publique já a versão nova
+        if: steps.upd.outputs.videos_mudou == 'true' && steps.commit.outputs.guardou == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
