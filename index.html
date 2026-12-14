@@ -6,6 +6,7 @@
 <title>Camões Conta</title>
 <meta name="description" content="Camões Conta: lendas e mistérios de Portugal em vídeo curto, com fontes e mapa das histórias. Legends of Portugal in short videos.">
 <meta name="theme-color" content="#0b2230">
+<meta name="color-scheme" content="dark">
 <meta name="author" content="Camões Conta">
 <meta name="copyright" content="© 2026 Camões Conta. Todos os direitos reservados.">
 <meta name="rights" content="All rights reserved">
@@ -335,6 +336,17 @@ footer .q{font-family:var(--serif-d);font-style:italic;color:var(--ouro);font-si
 <link rel="stylesheet" href="assets/skin/skin.css?v=11b">
 <link rel="stylesheet" href="assets/skin/fontes_perg.css?v=11d">
 <style>.skiplnk{position:absolute;left:12px;top:-80px;z-index:10000;background:#d6ab4f;color:#1a1405;padding:10px 18px;border-radius:10px;font-weight:700;text-decoration:none;transition:top .15s}.skiplnk:focus{top:34px}main:focus{outline:0}a:focus-visible,button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--ouro);outline-offset:3px}.mapgrid .mapcta{grid-column:1;grid-row:2}.mapgrid .mside{grid-column:2;grid-row:1/span 2}@media(max-width:52rem){.mapgrid .mapcta,.mapgrid .mside{grid-column:1;grid-row:auto}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+<style id="melhorias-ux">
+/* Melhorias de UX (14/12/2026), revistas com web-design-guidelines, ui-ux-pro-max e bencium-controlled-ux-designer.
+   Zonas de toque maiores sem mexer no desenho: a area extra e invisivel (pseudo-elemento). */
+nav a.l,.lbtn,.more{position:relative}
+nav a.l::after,.more::after{content:"";position:absolute;inset:-9px -4px}
+.lbtn::after{content:"";position:absolute;inset:-7px -2px}
+.epdots{gap:12px}
+.eptrack:focus-visible{outline:3px solid var(--ouro);outline-offset:-3px;border-radius:14px}
+.nb{white-space:nowrap}
+a,button,[role=button]{-webkit-tap-highlight-color:rgba(214,171,79,.22);touch-action:manipulation}
+</style>
 <script>
 /* Analytics sem cookies. Preencher os códigos para ativar (só corre fora de localhost).
    cf: token do Cloudflare Web Analytics; gc: nome do site no GoatCounter (xxx em xxx.goatcounter.com). */
@@ -355,7 +367,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
 <body>
 <a class="skiplnk" href="#home" data-i18n="skip_main"></a>
 <div class="wrap">
-<nav><a class="brand" href="#"><img class="bm" alt="" width="46" height="46" src="assets/skin/marca3d.webp"><span class="bt">Camões Conta</span></a><div class="navr"><a class="l" href="#episodios" data-i18n="nav_eps"></a><a class="l" href="#mapa" data-i18n="nav_map"></a><a class="l" href="#fontes" data-i18n="nav_src"></a><div class="lang" id="langsel" role="group" data-i18n-aria="lang_label"></div></div></nav>
+<nav><a class="brand" href="#"><img class="bm" alt="" width="46" height="46" src="assets/skin/marca3d.webp"><span class="bt" translate="no">Camões Conta</span></a><div class="navr"><a class="l" href="#episodios" data-i18n="nav_eps"></a><a class="l" href="#mapa" data-i18n="nav_map"></a><a class="l" href="#fontes" data-i18n="nav_src"></a><div class="lang" id="langsel" role="group" data-i18n-aria="lang_label"></div></div></nav>
 
 <main id="home" tabindex="-1">
 <header class="hero" id="topo">
@@ -462,7 +474,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
 <footer>
   <div class="fwin"><img alt="" width="720" height="1280" loading="lazy" decoding="async" src="assets/skin/cam_loop_piscadela.webp"><video id="vfoot" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" poster="assets/skin/cam_loop_piscadela.webp" width="720" height="1280"><source src="assets/skin/cam_loop_piscadela.mp4" type="video/mp4"></video></div>
   <div class="ftxt">
-  <span class="q footer-q" data-i18n="foot_q"></span>
+  <span class="q footer-q" data-i18n-html="foot_q"></span>
   <span data-i18n="foot_r"></span>
   <div class="soc"><a class="btn" href="https://www.youtube.com/@Cam%C3%B5esConta" target="_blank" rel="me noopener" data-i18n="btn_yt"></a><a class="btn ghost" href="https://www.instagram.com/camoesconta/" target="_blank" rel="me noopener">Instagram</a></div>
   <p class="legal" data-i18n="foot_c"></p>
@@ -476,6 +488,8 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
 (function(){
   var CH="https://www.youtube.com/@Cam%C3%B5esConta";
   var COV={ep1:"assets/img/capa_ep1.jpg",ep2:"assets/img/capa_ep2.jpg",ep3:"assets/img/capa_ep3.jpg",ep4:"assets/img/capa_ep4.jpg",ep5:"assets/img/capa_ep5.jpg",ep6:"assets/img/capa_ep6.jpg",ep7:"assets/img/capa_ep7.jpg",ep8:"assets/img/capa_ep8.jpg"};
+  /* miniatura leve (capa_epN_s.webp) para a lista; se faltar, usa a capa grande */
+  function covThumb(id,alt){var f=COV[id]||"";if(!f)return '<img alt="'+alt+'" src="">';return '<img alt="'+alt+'" src="'+f.replace(/\.jpg$/,"_s.webp")+'" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\''+f+'\'">'}
   /* imagens do mapa 3D: painel 16:9 (t) e medalhão quadrado (m), sem texto */
   var MAPA={ep1:{t:"assets/img/mapa_ep1.webp",m:"assets/img/mapa_ep1_medalhao.webp"},ep2:{t:"assets/img/mapa_ep2.webp",m:"assets/img/mapa_ep2_medalhao.webp"}};
   var TZ="Europe/Lisbon";
@@ -507,7 +521,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
     src3_h:"Mistério, não terror",src3_p:"Histórias para ver com a família. Sem sangue e sem sustos fáceis.",
     rule1:"Animação 3D feita com ferramentas de inteligência artificial, com argumento, revisão e montagem humanos.",
     rule2:"Português de Portugal, vertical, cerca de um minuto por episódio.",
-    foot_q:"Eu sou Camões, e hoje contei-vos mais uma história de Portugal!",foot_r:"Camões Conta, lendas de Portugal",foot_c:"© 2026 Camões Conta™. Todos os direitos reservados.",foot_l:"O Luís de Camões tal como aparece aqui, as animações, ilustrações, textos, o mapa e o desenho do site são obra original do Camões Conta. Não é permitido copiar, reproduzir, modificar, republicar ou usar para treinar sistemas de inteligência artificial sem autorização escrita. Pode partilhar as ligações do site e dos vídeos. Este site usa estatísticas anónimas, sem cookies.",
+    foot_q:"Eu sou Camões, e hoje <span class=\"nb\">contei-vos</span> mais uma história de Portugal!",foot_r:"Camões Conta, lendas de Portugal",foot_c:"© 2026 Camões Conta™. Todos os direitos reservados.",foot_l:"O Luís de Camões tal como aparece aqui, as animações, ilustrações, textos, o mapa e o desenho do site são obra original do Camões Conta. Não é permitido copiar, reproduzir, modificar, republicar ou usar para treinar sistemas de inteligência artificial sem autorização escrita. Pode partilhar as ligações do site e dos vídeos. Este site usa estatísticas anónimas, sem cookies.",
     tag_ep:"Episódio {n}",tag_soon:"Em breve",
     read_more:"Ler a história completa",see_date:"Ver a data de estreia",cover_alt:"Capa do episódio {n}: {t}",
     at:"às ",hour:"9h",back:"Todos os episódios",
@@ -666,9 +680,9 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
       var x=tx(e),alt=T("cover_alt",{n:e.n,t:x.t});
       if(out(e)){
         newest=items.length;
-        items.push('<article class="ep" data-go="'+e.id+'"><span class="num">'+rom(e.n)+'</span><img alt="'+alt+'" src="'+COV[e.id]+'"><div class="body"><div class="row1"><h3><a class="cl" href="#'+e.id+'">'+x.t+'</a></h3><span class="lead"></span><span class="where">'+(x.place||T("tbc"))+'</span></div><p>'+x.line+'</p><a class="more" href="#'+e.id+'">'+T("read_more")+'</a></div></article>');
+        items.push('<article class="ep" data-go="'+e.id+'"><span class="num">'+rom(e.n)+'</span>'+covThumb(e.id,alt)+'<div class="body"><div class="row1"><h3><a class="cl" href="#'+e.id+'">'+x.t+'</a></h3><span class="lead"></span><span class="where">'+(x.place||T("tbc"))+'</span></div><p>'+x.line+'</p><a class="more" href="#'+e.id+'">'+T("read_more")+'</a></div></article>');
       }else if(nx&&e.id===nx.id){
-        items.push('<article class="ep is-next" data-go="'+e.id+'"><span class="num">'+rom(e.n)+'</span><img alt="'+alt+'" src="'+(COV[e.id]||"")+'"><div class="body"><div class="row1"><h3><a class="cl" href="#'+e.id+'">'+x.t+'</a></h3><span class="lead"></span><span class="where">'+T("premiere")+' '+dshort(e)+'</span></div><p>'+x.teaser+'</p><a class="more" href="#'+e.id+'">'+T("see_date")+'</a></div></article>');
+        items.push('<article class="ep is-next" data-go="'+e.id+'"><span class="num">'+rom(e.n)+'</span>'+covThumb(e.id,alt)+'<div class="body"><div class="row1"><h3><a class="cl" href="#'+e.id+'">'+x.t+'</a></h3><span class="lead"></span><span class="where">'+T("premiere")+' '+dshort(e)+'</span></div><p>'+x.teaser+'</p><a class="more" href="#'+e.id+'">'+T("see_date")+'</a></div></article>');
       }else{
         uh+='<a class="upc" href="#'+e.id+'"><span class="num">'+rom(e.n)+'</span><b>'+x.t+'</b><span class="lead"></span><small>'+dshort(e)+'</small></a>';
       }
