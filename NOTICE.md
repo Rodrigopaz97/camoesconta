@@ -6,4 +6,4 @@ O personagem Luís de Camões (versão 3D com tapa-olho), as animações, ilustr
 É proibido copiar, reproduzir, modificar, republicar ou usar para treinar sistemas de inteligência artificial sem autorização escrita.
 É permitido partilhar as ligações do site e dos vídeos.
 
-Exceções: a tipografia Playfair Display, IM Fell English e Crimson Pro mantém as licenças próprias (SIL OFL).
+Exceções: a tipografia Playfair Display, IM Fell English, Crimson Pro e Instrument Sans mantém as licenças próprias (SIL OFL).
