@@ -29,8 +29,9 @@
 <link rel="stylesheet" href="assets/mapa/mapa3d.css">
 <script>
 /* Analytics sem cookies. Preencher os códigos para ativar (só corre fora de localhost).
-   cf: token do Cloudflare Web Analytics; gc: nome do site no GoatCounter (xxx em xxx.goatcounter.com). */
-window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
+   cf: token do Cloudflare Web Analytics; gc: nome do site no GoatCounter (xxx em xxx.goatcounter.com);
+   mc: código de acompanhamento do Metricool (be.js + beTracker.t, sem cookies). */
+window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783d87ef889308377aa6262b"};
 (function(){
   var A=window.CC_ANALYTICS,host=location.hostname;
   window.track=function(name,props){try{
@@ -40,6 +41,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:""};
   if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(host)||/\.localhost$/.test(host))return;
   function add(src,attrs){var s=document.createElement("script");s.defer=true;s.src=src;for(var k in attrs)s.setAttribute(k,attrs[k]);document.head.appendChild(s)}
   if(A.cf)add("https://static.cloudflareinsights.com/beacon.min.js",{"data-cf-beacon":'{"token":"'+A.cf+'","spa":true}'});
+  if(A.mc){var m=document.createElement("script");m.type="text/javascript";m.src="https://tracker.metricool.com/resources/be.js";m.onload=function(){try{beTracker.t({hash:A.mc})}catch(e){}};document.head.appendChild(m)}
   if(A.gc){window.goatcounter={no_onload:false,endpoint:"https://"+A.gc+".goatcounter.com/count"};add("https://gc.zgo.at/count.js",{"data-goatcounter":"https://"+A.gc+".goatcounter.com/count"})}
 })();
 </script>
