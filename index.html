@@ -100,8 +100,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;text-wrap:balance;lett
 
 /* menu em ecrã inteiro */
 .menu{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--bn) + 90px) var(--gut) 60px;background:rgba(5,15,21,.86);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
-.menu nav{display:grid;gap:4px;max-width:900px}
-.menu nav a{font:400 clamp(38px,8vw,92px)/1.08 var(--disp);text-decoration:none;color:var(--creme);padding:4px 0;width:max-content;max-width:100%}
+.menu nav{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;max-width:900px}
+.menu nav a{font:400 clamp(38px,8vw,92px)/1.08 var(--disp);text-decoration:none;color:var(--creme);padding:4px 0;width:max-content;max-width:100%;overflow-wrap:break-word}
 .menu nav a:hover{color:var(--ouro-c)}
 .menu .mrow{margin-top:34px;display:flex;flex-wrap:wrap;gap:10px}
 .mlang{display:none}
@@ -563,11 +563,13 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   function covM(id){return COV[id]?COV[id].replace(/\.jpg$/,"_m.webp"):""}
   var TZ="Europe/Lisbon";
   /* ===== IDIOMAS =====
-     Para juntar uma língua nova (ex.: espanhol "es"):
-     1) acrescenta ["es","ES","es-ES"] a LANGS;
-     2) acrescenta um bloco "es" em D (textos do site) e em TXT.<id> (textos de cada episódio).
-     O que faltar cai automaticamente para português. */
-  var LANGS=[["pt","PT","pt-PT"],["en","EN","en-GB"]];
+     PT e EN estão aqui dentro. As outras línguas vivem em assets/i18n/<código>.js (um ficheiro por língua),
+     que só é descarregado quando alguém escolhe essa língua (ou abre o site com ?lang=<código>).
+     Para juntar uma língua nova (ex.: "nl"):
+     1) cria assets/i18n/nl.js com window.CC_I18N.nl={D:{...},DM:{...},TXT:{ep1:{...},...},M3D:{STR:{...},LM:{...}}};
+     2) acrescenta ["nl","NL","nl-NL","Nederlands"] a LANGS (aqui), ao LANGS do mapa.html e ao do assets/mapa/mapa3d.js (se houver).
+     O que faltar cai automaticamente para português. Cada episódio novo precisa da sua ficha em cada língua. */
+  var LANGS=[["pt","PT","pt-PT","Português"],["en","EN","en-GB","English"],["es","ES","es-ES","Español"]];
   var D={
    pt:{
     nav_eps:"Episódios",nav_map:"Mapa",nav_src:"Fontes",lang_label:"Idioma",
@@ -704,7 +706,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   function out(e){return !!e.pub||(e.date&&Date.now()>=Date.parse(e.date))}
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
   function dlong(e){return new Intl.DateTimeFormat(locale(),{weekday:"long",day:"numeric",month:"long",timeZone:TZ}).format(new Date(e.date))}
-  function dshort(e){return new Intl.DateTimeFormat(locale(),{day:"numeric",month:"short",timeZone:TZ}).format(new Date(e.date)).replace(".","")}
+  function dshort(e){return new Intl.DateTimeFormat(locale(),{day:"numeric",month:"short",timeZone:TZ}).format(new Date(e.date)).replace(/\./g,"")}
   function when(e){return cap(dlong(e))+", "+T("at")+T("hour")}
   function link(e){return e.yt||CH}
   function nextUp(){return EPS.filter(function(e){return !out(e)}).sort(function(a,b){return Date.parse(a.date)-Date.parse(b.date)})[0]}
@@ -759,22 +761,45 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
 
   /* ===== idioma ===== */
   function supported(l){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===l)return true;return false}
+  function langQ(){return lang==="pt"?"":"?lang="+lang}
   function initialLang(){
-    /* abre sempre em português; só um link com ?lang=en abre noutra língua (igual ao site oficial) */
+    /* abre sempre em português; só um link com ?lang=xx abre noutra língua (igual ao mapa) */
     var q="";try{q=new URLSearchParams(location.search).get("lang")||""}catch(e){}
     return supported(q)?q:"pt"}
+  /* línguas fora do index.html: assets/i18n/<código>.js regista window.CC_I18N.<código>; só se descarrega quando é preciso */
+  var PACKV="20270101",packWait={};
+  function applyPack(l,P){
+    D[l]=P.D||{};
+    for(var id in (P.TXT||{}))if(TXT[id])TXT[id][l]=P.TXT[id]}
+  function loadLang(l,cb){
+    if(D[l]){cb(true);return}
+    var P=window.CC_I18N&&window.CC_I18N[l];
+    if(P){applyPack(l,P);cb(true);return}
+    if(packWait[l]){packWait[l].push(cb);return}
+    packWait[l]=[cb];
+    var s=document.createElement("script");s.src="assets/i18n/"+l+".js?v="+PACKV;s.async=true;
+    function fin(ok){var q=packWait[l];delete packWait[l];q.forEach(function(f){f(ok)})}
+    s.onload=function(){var P2=window.CC_I18N&&window.CC_I18N[l];if(P2){applyPack(l,P2);fin(true)}else fin(false)};
+    s.onerror=function(){fin(false)};
+    document.head.appendChild(s)}
   function langUI(){
     ["langsel","langsel2","langsel3"].forEach(function(id){var box=document.getElementById(id);if(!box)return;box.innerHTML="";
-      LANGS.forEach(function(L){var b=document.createElement("button");b.type="button";b.textContent=L[1];b.lang=L[0];b.setAttribute("aria-pressed",L[0]===lang?"true":"false");
-        b.addEventListener("click",function(){setLang(L[0],true)});box.appendChild(b)})})
+      LANGS.forEach(function(L){var b=document.createElement("button");b.type="button";b.textContent=L[1];b.lang=L[0];b.title=L[3];b.setAttribute("aria-label",L[3]);b.setAttribute("aria-pressed",L[0]===lang?"true":"false");
+        b.addEventListener("click",function(){setLang(L[0])});box.appendChild(b)})})
   }
-  function setLang(l){lang=l;document.documentElement.lang=locale();applyStatic();langUI();render();route(true)}
+  function setLang(l){
+    if(l===lang)return;
+    loadLang(l,function(ok){
+      if(!ok)return;
+      lang=l;document.documentElement.lang=locale();
+      try{var u=new URL(location.href);if(l==="pt")u.searchParams.delete("lang");else u.searchParams.set("lang",l);history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}
+      applyStatic();langUI();render();route(true)})}
   function applyStatic(){
     $$("[data-i18n]").forEach(function(e){e.textContent=T(e.getAttribute("data-i18n"))});
     $$("[data-i18n-html]").forEach(function(e){e.innerHTML=T(e.getAttribute("data-i18n-html"))});
     $$("[data-i18n-alt]").forEach(function(e){e.setAttribute("alt",T(e.getAttribute("data-i18n-alt")))});
     $$("[data-i18n-aria]").forEach(function(e){e.setAttribute("aria-label",T(e.getAttribute("data-i18n-aria")))});
-    $$("[data-mapa]").forEach(function(a){a.setAttribute("href","mapa.html"+(lang==="en"?"?lang=en":""))});
+    $$("[data-mapa]").forEach(function(a){a.setAttribute("href","mapa.html"+langQ())});
     if(mv){var pz=mv.getAttribute("aria-pressed")==="true";mv.setAttribute("aria-label",T(pz?"mv_play":"mv_pause"));mv.title=T(pz?"mv_play":"mv_pause")}
     document.documentElement.lang=locale();
   }
@@ -1033,7 +1058,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
     clearInterval(timer);sync();
     var id=location.hash.slice(1),home=$("#home"),ep=$("#ep");
     /* ligações antigas do site anterior: o mapa passou a ter página própria e as fontes ficaram na secção "como" */
-    if(id==="viagem"||id==="vgfim"){location.replace("mapa.html"+(lang==="en"?"?lang=en":""));return}
+    if(id==="viagem"||id==="vgfim"){location.replace("mapa.html"+langQ());return}
     if(id==="fontes")id="como";
     var e=BY[id];
     if(e){
@@ -1060,8 +1085,11 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
 
   /* ===== arranque ===== */
   scenes=$$(".scene",$("#home"));
-  lang=initialLang();
-  langUI();applyStatic();render();route();
+  var want=initialLang();
+  function arranque(){langUI();applyStatic();render();route()}
+  lang="pt";
+  if(want==="pt")arranque();
+  else loadLang(want,function(ok){if(ok)lang=want;arranque()});
   setInterval(function(){var a=EPS.map(function(e){return e.id+(out(e)?"1":"0")}).join(",");sync();var b=EPS.map(function(e){return e.id+(out(e)?"1":"0")}).join(",");if(a!==b){render()}},30000);
   window.__CC2={scenes:scenes};
 })();

@@ -60,7 +60,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
       <a class="pill mh-back" href="index.html#mapa" data-back data-ka="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-k="back">Voltar ao site</span></a>
       <p class="mh-brand glass"><img src="assets/skin/marca3d.webp" alt="" width="32" height="32"><span><b>Camões Conta</b><small data-k="brand">Mapa das lendas</small></span></p>
       <div class="mh-topr">
-        <button type="button" class="pill" data-lang><span>EN</span></button>
+        <div class="mh-lang" data-langbox><button type="button" class="pill" data-lang aria-haspopup="true" aria-expanded="false" aria-controls="mh-langmenu"><span>PT</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><ul class="mh-langmenu" id="mh-langmenu" data-langmenu hidden></ul></div>
         <button type="button" class="pill gold" data-menubtn aria-expanded="false" aria-controls="mh-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span data-k="menu">Lendas</span></button>
       </div>
     </header>
@@ -136,13 +136,14 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   var MAPA={ep1:{t:"assets/img/mapa_ep1.webp",m:"assets/img/mapa_ep1_medalhao.webp"},ep2:{t:"assets/img/mapa_ep2.webp",m:"assets/img/mapa_ep2_medalhao.webp"}};
   var TZ="Europe/Lisbon";
   /* ===== IDIOMAS =====
-     Para juntar uma língua nova (ex.: espanhol "es"):
-     1) acrescenta ["es","ES","es-ES"] a LANGS;
-     2) acrescenta um bloco "es" em D (textos do site) e em TXT.<id> (textos de cada episódio).
+     PT e EN estão aqui dentro. As outras línguas vivem em assets/i18n/<código>.js (o mesmo ficheiro do index.html),
+     descarregado só quando alguém escolhe essa língua (ou abre a página com ?lang=<código>).
+     Para juntar uma língua nova: cria o ficheiro em assets/i18n e acrescenta-a a LANGS aqui, ao do index.html e ao do mapa3d.js.
      O que faltar cai automaticamente para português. */
-  var LANGS=[["pt","PT","pt-PT"],["en","EN","en-GB"]];
+  var LANGS=[["pt","PT","pt-PT","Português"],["en","EN","en-GB","English"],["es","ES","es-ES","Español"]];
   var D={
    pt:{
+    fb_note:"O mapa 3D não abre neste aparelho. Aqui tens as lendas em lista.",
     nav_eps:"Episódios",nav_map:"Mapa",nav_src:"Fontes",lang_label:"Idioma",
     hero_eyebrow:"Lendas de Portugal em vídeo curto",
     hero_h1:"Eu sou Camões, e hoje conto&#8209;vos uma lenda.",
@@ -176,6 +177,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
     d_days:"dias",d_hours:"horas",d_min:"min",d_sec:"seg",tbc:"Local por confirmar",open_story:"Ler a história",
    },
    en:{
+    fb_note:"The 3D map does not open on this device. Here are the legends as a list.",
     nav_eps:"Episodes",nav_map:"Map",nav_src:"Sources",lang_label:"Language",
     hero_eyebrow:"Legends of Portugal in short videos",
     hero_h1:"I'm Camões, and today I'm telling you a legend.",
@@ -212,6 +214,23 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   var lang="pt";
   function T(k,v){var s=(D[lang]&&D[lang][k]!=null)?D[lang][k]:D.pt[k];if(s==null)return"";if(v)for(var x in v)s=s.split("{"+x+"}").join(v[x]);return s}
   function locale(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===lang)return LANGS[i][2];return"pt-PT"}
+  function supported(l){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===l)return true;return false}
+  /* línguas fora desta página: assets/i18n/<código>.js regista window.CC_I18N.<código> (D, TXT e M3D para o mapa 3D) */
+  var PACKV="20270101",packWait={};
+  function applyPack(l,P){
+    D[l]=P.D||{};
+    for(var id in (P.TXT||{}))if(TXT[id])TXT[id][l]=P.TXT[id]}
+  function loadLang(l,cb){
+    if(D[l]){cb(true);return}
+    var P=window.CC_I18N&&window.CC_I18N[l];
+    if(P){applyPack(l,P);cb(true);return}
+    if(packWait[l]){packWait[l].push(cb);return}
+    packWait[l]=[cb];
+    var sc=document.createElement("script");sc.src="assets/i18n/"+l+".js?v="+PACKV;sc.async=true;
+    function fin(ok){var q=packWait[l];delete packWait[l];q.forEach(function(f){f(ok)})}
+    sc.onload=function(){var P2=window.CC_I18N&&window.CC_I18N[l];if(P2){applyPack(l,P2);fin(true)}else fin(false)};
+    sc.onerror=function(){fin(false)};
+    document.head.appendChild(sc)}
 
   /* ===== EPISÓDIOS: dados comuns ===== */
   var ALL=[
@@ -279,15 +298,23 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   function out(e){return !!e.pub||(e.date&&Date.now()>=Date.parse(e.date))}
   function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
   function dlong(e){return new Intl.DateTimeFormat(locale(),{weekday:"long",day:"numeric",month:"long",timeZone:TZ}).format(new Date(e.date))}
-  function dshort(e){return new Intl.DateTimeFormat(locale(),{day:"numeric",month:"short",timeZone:TZ}).format(new Date(e.date)).replace(".","")}
+  function dshort(e){return new Intl.DateTimeFormat(locale(),{day:"numeric",month:"short",timeZone:TZ}).format(new Date(e.date)).replace(/\./g,"")}
   function when(e){return cap(dlong(e))+", "+T("at")+T("hour")}
   function link(e){return e.yt||CH}
   function nextUp(){return EPS.filter(function(e){return !out(e)}).sort(function(a,b){return Date.parse(a.date)-Date.parse(b.date)})[0]}
   function placeLine(e){var x=tx(e);var p=x.place||T("tbc");return e.region?p+", "+T("reg_"+e.region):p}
-  /* abre em português; só um link com ?lang=en abre em inglês (igual ao site) */
-  try{if(new URLSearchParams(location.search).get("lang")==="en")lang="en"}catch(e){}
+  /* abre em português; só um link com ?lang=xx abre noutra língua (igual ao site) */
+  var want="pt";try{want=new URLSearchParams(location.search).get("lang")||"pt"}catch(e){}
+  if(!supported(want))want="pt";
   sync();
-  window.__CC={EPS:EPS,COV:COV,MAPA:MAPA,T:T,tx:tx,out:out,placeLine:placeLine,dshort:dshort,when:when,lang:function(){return lang},setLang:function(l){if(l==="pt"||l==="en")lang=l}};
+  window.__CC={EPS:EPS,COV:COV,MAPA:MAPA,T:T,tx:tx,out:out,placeLine:placeLine,dshort:dshort,when:when,lang:function(){return lang},
+    langs:function(){return LANGS.map(function(L){return{code:L[0],short:L[1],name:L[3],locale:L[2]}})},
+    pack:function(l){return window.CC_I18N&&window.CC_I18N[l]||null},
+    setLang:function(l,cb){
+      if(!supported(l)){if(cb)cb(false);return}
+      loadLang(l,function(ok){
+        if(ok){lang=l;try{var u=new URL(location.href);if(l==="pt")u.searchParams.delete("lang");else u.searchParams.set("lang",l);history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}}
+        if(cb)cb(ok)})}};
   setInterval(function(){var a=sig();sync();if(sig()!==a&&window.__CC.onRefresh)window.__CC.onRefresh()},30000);
 
   /* sem 3D (aparelho sem WebGL2 ou erro): fica só a lista das lendas */
@@ -295,15 +322,17 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   function fb(e){
     try{console.warn("mapa",e)}catch(x){}
     sec.classList.add("mh-fail");
-    var C=window.__CC,en=C.lang()==="en",ROM=["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
+    var C=window.__CC,ROM=["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
     var l=sec.querySelector("[data-list]"),h=sec.querySelector("[data-list] ~ h2");
-    var note=document.createElement("p");note.className="mh-failnote";note.textContent=en?"The 3D map does not open on this device. Here are the legends as a list.":"O mapa 3D não abre neste aparelho. Aqui tens as lendas em lista.";
+    var note=document.createElement("p");note.className="mh-failnote";note.textContent=C.T("fb_note");
     var box=sec.querySelector(".mh-listin");box.insertBefore(note,box.firstChild);
     var esc=function(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML};
-    l.innerHTML=C.EPS.slice().sort(function(a,b){return a.n-b.n}).map(function(e){var o=C.out(e),X=C.tx(e);return '<li><a href="index.html#'+e.id+'">'+(ROM[e.n]||e.n)+". "+esc(X.t)+"</a> <span>"+esc(o?C.placeLine(e):(en?"Premieres ":"Estreia ")+C.dshort(e))+"</span></li>"}).join("");
+    l.innerHTML=C.EPS.slice().sort(function(a,b){return a.n-b.n}).map(function(e){var o=C.out(e),X=C.tx(e);return '<li><a href="index.html#'+e.id+'">'+(ROM[e.n]||e.n)+". "+esc(X.t)+"</a> <span>"+esc(o?C.placeLine(e):C.T("premiere")+" "+C.dshort(e))+"</span></li>"}).join("");
     if(h)h.hidden=true;var ul=sec.querySelector("[data-lm-list]");if(ul)ul.hidden=true;
   }
-  import("./assets/mapa/mapa3d.js").then(function(m){return m.initMapa(sec,window.__CC)}).catch(fb);
+  function arranca(){var ld=document.querySelector(".mh-load span");if(ld&&lang!=="pt")ld.textContent=T("vg_loading");import("./assets/mapa/mapa3d.js").then(function(m){return m.initMapa(sec,window.__CC)}).catch(fb)}
+  if(want==="pt")arranca();
+  else loadLang(want,function(ok){if(ok)lang=want;arranca()});
 })();
 </script>
 </body>

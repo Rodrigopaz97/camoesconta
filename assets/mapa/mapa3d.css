@@ -61,6 +61,15 @@ button{font:inherit;color:inherit}
 .mh-brand b{font:400 21px/1.05 var(--disp);letter-spacing:.01em}
 .mh-brand small{font:500 11.5px/1.2 var(--ui);color:var(--suave);letter-spacing:.04em}
 .mh-topr{justify-self:end;display:flex;gap:8px}
+.mh-lang{position:relative}
+.mh-lang .pill{padding:0 14px 0 18px;gap:6px}
+.mh-langmenu{position:absolute;right:0;top:calc(100% + 8px);z-index:40;margin:0;padding:6px;list-style:none;min-width:176px;border-radius:20px;border:1px solid var(--vidro-b);background:rgba(7,20,29,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 16px 44px rgba(0,0,0,.5)}
+.mh-langmenu button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:44px;padding:0 14px;border-radius:14px;cursor:pointer;font:500 15px/1 var(--ui);color:var(--creme)}
+.mh-langmenu button b{font:600 12px/1 var(--ui);letter-spacing:.06em;opacity:.7}
+.mh-langmenu button:hover{background:rgba(255,255,255,.09)}
+.mh-langmenu button[aria-current="true"]{background:var(--creme);color:#10212b}
+.mh-langmenu button[aria-current="true"] b{opacity:.8}
+.mh-langmenu button:focus-visible{outline:3px solid var(--ouro-c);outline-offset:-3px}
 
 /* ---------- entrada ---------- */
 .mh-intro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;padding:96px 22px 40px;background:radial-gradient(80% 70% at 50% 46%,rgba(5,15,21,.64),rgba(5,15,21,.32) 72%);-webkit-backdrop-filter:blur(7px) saturate(1.1);backdrop-filter:blur(7px) saturate(1.1);transition:opacity .75s ease,backdrop-filter .75s ease,-webkit-backdrop-filter .75s ease}

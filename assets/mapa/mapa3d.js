@@ -56,7 +56,7 @@ const STR = {
     zin: 'Aproximar', zout: 'Afastar', rl: 'Rodar para a esquerda', rr: 'Rodar para a direita',
     stage: 'Mapa 3D ilustrado das lendas de Portugal. A mesma informação está na lista de texto que vem a seguir.',
     lmtag: 'Ponto icónico', live: 'Lenda {a} de {b}: {t}, {p}.', live0: 'Mapa das lendas. Carrega em Explorar para começar.', live1: 'Mapa aberto. Escolhe uma lenda no mapa ou no menu.',
-    soonlist: 'Estreia {d}', lmsay: 'Olha que bonito: {n}!', listLink: 'Ver a lista em texto', toolsAria: 'Controlos do mapa', langTo: 'English', langAria: 'Change language to English', menuClose: 'Fechar menu', menuOpen: 'Abrir lista de lendas'
+    soonlist: 'Estreia {d}', lmsay: 'Olha que bonito: {n}!', listLink: 'Ver a lista em texto', toolsAria: 'Controlos do mapa', langTo: 'English', langAria: 'Mudar de idioma', menuClose: 'Fechar menu', menuOpen: 'Abrir lista de lendas'
   },
   en: {
     hi: 'Hello! I am Camões. Pick a legend on the map and I will take you there.',
@@ -76,7 +76,7 @@ const STR = {
     zin: 'Zoom in', zout: 'Zoom out', rl: 'Rotate left', rr: 'Rotate right',
     stage: 'Illustrated 3D map of the legends of Portugal. The same information is in the text list that follows.',
     lmtag: 'Landmark', live: 'Legend {a} of {b}: {t}, {p}.', live0: 'Map of the legends. Press Explore to begin.', live1: 'Map open. Pick a legend on the map or in the menu.',
-    soonlist: 'Premieres {d}', lmsay: 'Look at that: {n}!', listLink: 'See the text list', toolsAria: 'Map controls', langTo: 'Português', langAria: 'Mudar o idioma para português', menuClose: 'Close menu', menuOpen: 'Open list of legends'
+    soonlist: 'Premieres {d}', lmsay: 'Look at that: {n}!', listLink: 'See the text list', toolsAria: 'Map controls', langTo: 'Português', langAria: 'Change language', menuClose: 'Close menu', menuOpen: 'Open list of legends'
   }
 };
 
@@ -182,7 +182,11 @@ const hex3 = (h, V) => { const n = parseInt(h.replace('#', ''), 16); return new 
 export async function initMapa(root, ctx) {
   const { EPS, COV, MAPA = {}, tx, out, placeLine, dshort, when, lang } = ctx;
   const base = ctx.base || 'assets/viagem/';
-  const S = () => STR[lang()] || STR.pt;
+  // outras línguas: assets/i18n/<código>.js traz M3D.STR (textos da interface) e M3D.LM (monumentos); o que faltar cai para português
+  const PK = (l) => (ctx.pack && ctx.pack(l)) || null, strCache = {};
+  const S = () => { const l = lang(); if (STR[l]) return STR[l]; if (!strCache[l]) { const p = PK(l); strCache[l] = p && p.M3D && p.M3D.STR ? Object.assign({}, STR.pt, p.M3D.STR) : STR.pt; } return strCache[l]; };
+  const lmT = (m, l) => m[l] || (((PK(l) || {}).M3D || {}).LM || {})[m.id] || m.pt;
+  const LG = () => ctx.langs().find(L => L.code === lang()) || ctx.langs()[0];
   const q = (s) => root.querySelector(s);
   const stage = q('[data-stage]'), canvas = q('[data-canvas]'), world = q('[data-world]');
   let tabNav = false;
@@ -510,7 +514,7 @@ export async function initMapa(root, ctx) {
   lmCard.innerHTML = '<button type="button" class="x"></button><span class="th" aria-hidden="true"><img alt="" decoding="async" draggable="false"></span><div class="tx"><b class="tag"></b><h4></h4><p></p></div>'; stage.appendChild(lmCard);
   let lmActive = null;
   function showLM(L) {
-    lmActive = L; const T = L.m[lang()] || L.m.pt;
+    lmActive = L; const T = lmT(L.m, lang());
     lmCard.querySelector('.th img').src = base + 'lm/' + L.m.id + '.webp'; lmCard.querySelector('h4').textContent = T[0]; lmCard.querySelector('p').textContent = T[1];
     lmCard.querySelector('.tag').textContent = S().lmtag; const x = lmCard.querySelector('.x'); x.setAttribute('aria-label', S().close);
     lmCard.setAttribute('aria-label', T[0]); lmCard.hidden = false; lms.forEach(o => o.btn.setAttribute('aria-expanded', String(o === L)));
@@ -525,7 +529,7 @@ export async function initMapa(root, ctx) {
   // ---------- texto e listas
   const ROM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
   function announce(t) { live.textContent = ''; setTimeout(() => live.textContent = t, 60); }
-  const siteLink = (hash) => 'index.html' + (lang() === 'en' ? '?lang=en' : '') + (hash || '');
+  const siteLink = (hash) => 'index.html' + (lang() === 'pt' ? '' : '?lang=' + lang()) + (hash || '');
   const mc = mini.querySelector('canvas'), mx = mc.getContext('2d'); mc.width = 108; mc.height = Math.round(108 * TH / TW);
   { const id = mx.createImageData(mc.width, mc.height); for (let y = 0; y < mc.height; y++) for (let x = 0; x < mc.width; x++) { const r = reg[Math.floor(y / mc.height * TH) * TW + Math.floor(x / mc.width * TW)], k = (y * mc.width + x) * 4; if (r === 0) { id.data[k + 3] = 0 } else { const c = r === 9 ? [150, 140, 112] : [226, 196, 120]; id.data[k] = c[0]; id.data[k + 1] = c[1]; id.data[k + 2] = c[2]; id.data[k + 3] = 255 } } mx.putImageData(id, 0, 0); }
   const miniBase = mx.getImageData(0, 0, mc.width, mc.height);
@@ -623,7 +627,19 @@ export async function initMapa(root, ctx) {
   compass.addEventListener('click', () => { tgt.h = 0; tick(800); need(); });
   btnView.addEventListener('click', () => { tgt.p = tgt.p > 66 ? PT : PTOP; userMoved = true; tick(tgt.p > 66 ? 1000 : 760); need(); });
   btnSnd.addEventListener('click', () => setSound(!snd.on));
-  btnLang.addEventListener('click', () => { ctx.setLang(lang() === 'pt' ? 'en' : 'pt'); refresh(); tick(900); });
+  // seletor de idioma: botão com o código atual e uma lista curta com o nome de cada língua
+  const langBox = q('[data-langbox]'), langMenu = q('[data-langmenu]');
+  function langMenuSet(on) { langMenu.hidden = !on; btnLang.setAttribute('aria-expanded', String(on)); if (on) { (langMenu.querySelector('[aria-current="true"]') || langMenu.querySelector('button')).focus(); } }
+  btnLang.addEventListener('click', () => langMenuSet(langMenu.hidden));
+  langMenu.addEventListener('click', ev => { const b = ev.target.closest('button[data-l]'); if (!b) return; langMenuSet(false); btnLang.focus(); ctx.setLang(b.dataset.l, ok => { if (ok) { refresh(); tick(900); } }); });
+  langBox.addEventListener('keydown', ev => {
+    if (langMenu.hidden) return; const bs = [...langMenu.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    if (ev.key === 'Escape') { ev.stopPropagation(); langMenuSet(false); btnLang.focus(); }
+    else if (ev.key === 'ArrowDown') { ev.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+    else if (ev.key === 'Tab') langMenuSet(false);
+  });
+  document.addEventListener('pointerdown', ev => { if (!langMenu.hidden && !langBox.contains(ev.target)) langMenuSet(false); });
 
   // ---------- teclado e rato
   addEventListener('keydown', e => {
@@ -885,21 +901,22 @@ export async function initMapa(root, ctx) {
   new IntersectionObserver(es => { inView = es.some(e => e.isIntersecting); running = inView && !document.hidden; if (running) { last = 0; need(); } }, { rootMargin: '10% 0px' }).observe(stage);
   document.addEventListener('visibilitychange', () => { running = inView && !document.hidden; if (running) { last = 0; need(); } });
   function refresh() {
-    const lg = lang(), T = S(); document.documentElement.lang = lg === 'en' ? 'en-GB' : 'pt-PT'; document.title = 'Camões Conta | ' + T.brand;
+    const lg = lang(), T = S(); document.documentElement.lang = LG().locale; document.title = 'Camões Conta | ' + T.brand;
     root.querySelectorAll('[data-k]').forEach(el => { el.textContent = T[el.dataset.k] || ''; });
     root.querySelectorAll('[data-ka]').forEach(el => { el.setAttribute('aria-label', T[el.dataset.ka] || ''); });
     root.querySelectorAll('[data-kt]').forEach(el => { el.setAttribute('title', T[el.dataset.kt] || ''); });
-    root.querySelectorAll('[data-back],[data-back2]').forEach(a => { a.href = siteLink('#mapa'); }); btnLang.querySelector('span').textContent = lg === 'pt' ? 'EN' : 'PT'; btnLang.setAttribute('aria-label', T.langAria); btnLang.setAttribute('lang', lg === 'pt' ? 'en' : 'pt');
+    root.querySelectorAll('[data-back],[data-back2]').forEach(a => { a.href = siteLink('#mapa'); }); btnLang.querySelector('span').textContent = LG().short; btnLang.setAttribute('aria-label', T.langAria);
+    langMenu.innerHTML = ctx.langs().map(L => `<li><button type="button" data-l="${L.code}" lang="${L.code}"${L.code === lg ? ' aria-current="true"' : ''}>${L.name}<b>${L.short}</b></button></li>`).join('');
     menuBtn.setAttribute('aria-label', menuOn ? T.menuClose : T.menuOpen); buildH1(); buildMenu();
     tip.querySelector('.tx').textContent = touchUI() ? T.hintT : T.hint; btnSnd.setAttribute('aria-label', snd.on ? T.soundOff : T.soundOn); btnSnd.setAttribute('title', snd.on ? T.soundOff : T.soundOn);
     ocL.el.innerHTML = `<span>${T.ocean}</span>`; esL.el.innerHTML = `<span>${T.spain}</span>`; ocL.w0 = esL.w0 = 0;
     pins.forEach((p, i) => { const e = stops[i].e; p.btn.setAttribute('aria-label', T.ep.replace('{a}', e.n).replace('{b}', EPS.length) + ': ' + tx(e).t + (out(e) ? '' : ', ' + T.soonlist.replace('{d}', dshort(e)))); const c = p.cap.el.querySelector('span'); if (c) c.textContent = out(e) ? tx(e).place || '' : T.soonlist.replace('{d}', dshort(e)); p.cap.w0 = 0; });
-    lms.forEach(L => { const t = L.m[lg] || L.m.pt; L.btn.setAttribute('aria-label', t[0]); L.lbl.textContent = t[0]; });
+    lms.forEach(L => { const t = lmT(L.m, lg); L.btn.setAttribute('aria-label', t[0]); L.lbl.textContent = t[0]; });
     crit.forEach(c => c.f.btn.setAttribute('aria-label', T[c.say]));
     stage.setAttribute('aria-label', T.stage); lmCard.querySelector('.x').setAttribute('aria-label', T.close); if (lmActive) showLM(lmActive);
     if (activeStop) fillCard(activeStop);
     q('[data-list]').innerHTML = EPS.map(e => { const o = out(e), X = tx(e); return `<li><a href="${siteLink('#' + e.id)}">${ROM[e.n] || e.n}. ${X.t}</a> <span>${o ? placeLine(e) : T.soonlist.replace('{d}', dshort(e))}</span></li>`; }).join('');
-    q('[data-lm-list]').innerHTML = LM.map(m => `<li><b>${(m[lg] || m.pt)[0]}.</b> ${(m[lg] || m.pt)[1]}</li>`).join('');
+    q('[data-lm-list]').innerHTML = LM.map(m => { const t = lmT(m, lg); return `<li><b>${t[0]}.</b> ${t[1]}</li>`; }).join('');
     need();
   }
   ctx.onRefresh = refresh;
