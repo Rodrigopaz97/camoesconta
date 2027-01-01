@@ -54,7 +54,7 @@
 "tbc":"Lugar por confirmar","open_story":"Leer la historia",
 "menu":"Menú","close":"Cerrar","mv_pause":"Pausar el movimiento","mv_play":"Reanudar el movimiento",
 "ep_short":"Ep. {n}",
-"nav_how":"Cómo contamos","nav_faq":"Preguntas","nav_top":"Inicio","nav_when":"Miércoles","nav_end":"Suscribirse",
+"nav_how":"Cómo contamos","nav_faq":"Preguntas","nav_top":"Inicio","nav_when":"Miércoles","nav_end":"Suscribirse","sec_aria":"Secciones",
 "hero_sub":"Una serie de animación en la que Luís de Camões cuenta, en menos de un minuto y medio, las leyendas y los misterios del país.",
 "q_kicker":"Todos los miércoles, a las 9:00",
 "q_h2":"Hay una leyenda nueva cada semana.",

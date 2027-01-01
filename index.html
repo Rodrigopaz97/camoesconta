@@ -361,7 +361,7 @@ footer{position:relative;padding:70px var(--gut) 70px;border-top:1px solid rgba(
   .viagem .box{grid-template-columns:1fr}
   .viagem .shot .cm{left:-3%;bottom:-8%;width:26%}
   .faq .wrap{grid-template-columns:1fr}
-  .fgrid{grid-template-columns:1fr 1fr}
+  .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .fgrid>div:first-child{grid-column:1/-1}
   .ehero{grid-template-columns:1fr}
   .art section{grid-template-columns:1fr}
@@ -552,7 +552,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
 </footer>
 
 
-<nav class="ticks" id="ticks" aria-label="Secções"></nav>
+<nav class="ticks" id="ticks" aria-label="Secções" data-i18n-aria="sec_aria"></nav>
 
 <script src="assets/videos.js"></script>
 <script>
@@ -569,7 +569,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
      1) cria assets/i18n/nl.js com window.CC_I18N.nl={D:{...},DM:{...},TXT:{ep1:{...},...},M3D:{STR:{...},LM:{...}}};
      2) acrescenta ["nl","NL","nl-NL","Nederlands"] a LANGS (aqui), ao LANGS do mapa.html e ao do assets/mapa/mapa3d.js (se houver).
      O que faltar cai automaticamente para português. Cada episódio novo precisa da sua ficha em cada língua. */
-  var LANGS=[["pt","PT","pt-PT","Português"],["en","EN","en-GB","English"],["es","ES","es-ES","Español"]];
+  var LANGS=[["pt","PT","pt-PT","Português"],["en","EN","en-GB","English"],["es","ES","es-ES","Español"],["fr","FR","fr-FR","Français"]];
   var D={
    pt:{
     nav_eps:"Episódios",nav_map:"Mapa",nav_src:"Fontes",lang_label:"Idioma",
@@ -715,7 +715,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
   /* ===== textos novos desta versão (o resto vem do dicionário do site) ===== */
   var D2={
    pt:{
-    menu:"Menu",close:"Fechar",mv_pause:"Pausar o movimento",mv_play:"Retomar o movimento",ep_short:"Ep. {n}",nav_how:"Como contamos",nav_map:"Viagem pelas lendas",nav_faq:"Perguntas",nav_top:"Início",nav_when:"Quartas",nav_end:"Subscrever",
+    menu:"Menu",close:"Fechar",mv_pause:"Pausar o movimento",mv_play:"Retomar o movimento",ep_short:"Ep. {n}",nav_how:"Como contamos",nav_map:"Viagem pelas lendas",nav_faq:"Perguntas",nav_top:"Início",nav_when:"Quartas",nav_end:"Subscrever",sec_aria:"Secções",
     hero_sub:"Uma série de animação em que Luís de Camões conta, em menos de um minuto e meio, as lendas e os mistérios do país.",
     
     q_kicker:"Todas as quartas, às 9h",q_h2:"Há uma lenda nova todas as semanas.",
@@ -733,7 +733,7 @@ window.CC_ANALYTICS={cf:"80b17b82a9544f38812c517430c0a44e",gc:"",mc:"19987f28783
     ]
    },
    en:{
-    mv_pause:"Pause motion",mv_play:"Resume motion",menu:"Menu",close:"Close",ep_short:"Ep. {n}",nav_how:"How we tell them",nav_map:"Journey through the legends",nav_faq:"Questions",nav_top:"Start",nav_when:"Wednesdays",nav_end:"Subscribe",
+    mv_pause:"Pause motion",mv_play:"Resume motion",menu:"Menu",close:"Close",ep_short:"Ep. {n}",nav_how:"How we tell them",nav_map:"Journey through the legends",nav_faq:"Questions",nav_top:"Start",nav_when:"Wednesdays",nav_end:"Subscribe",sec_aria:"Sections",
     hero_sub:"An animated series in which Luís de Camões tells the legends and mysteries of Portugal in under a minute and a half.",
     
     q_kicker:"Every Wednesday at 9 AM",q_h2:"A new legend every week.",
